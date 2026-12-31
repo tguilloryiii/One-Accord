@@ -3,6 +3,15 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  windows-demo:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: .\Start-Demo.cmd --check
+        shell: cmd
   postgres:
     runs-on: ubuntu-latest
     services:

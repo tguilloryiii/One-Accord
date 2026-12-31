@@ -9,6 +9,17 @@ three-column board, assignments, dates, comments, and activity history.
 the deployment has had a security review. This version uses logical workspace
 boundaries within one database. It does not provision VMs or run AI.
 
+## Try the Windows demo
+
+With Python 3.13 installed, extract the repository ZIP and double-click
+**Start-Demo.cmd**. Allow internet access to PyPI on first launch. The launcher
+uses a local virtual environment, starts an isolated SQLite demo on a free
+loopback port and opens your browser. Sign in as **alex** (owner) or **sam**
+(member) using the temporary password printed in the terminal. Open Sales,
+try Overdue, assign a task to sam, then sign in as sam to update it.
+Keep the terminal open. Press Ctrl+C to stop. Each launch starts fresh.
+Use sample data only. For persistent work follow the setup below.
+
 ## Run locally
 
 Use Python 3.13. In PowerShell from the repository root run
