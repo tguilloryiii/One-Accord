@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'people' team.pk %}">← {{ team.name }} / People</a>
+<section class="row profile-head">
+<div class="identity">
+<span class="monogram">{{ profile.initials }}</span>
+<div><small>@{{ profile.user.username }} · {% if profile.user_id == team.owner_id %}Workspace owner{% else %}Member{% endif %}</small>
+<h1>{{ profile.name }}</h1>{{ profile.job_title }}{% if profile.department %} · {{ profile.department }}{% endif %}</div>
+</div>
+{% if editable %}<a href="?edit=1">Edit profile →</a>{% endif %}</section>
+<div class="profile-layout">
+<aside>
+<section class="panel"><h2>Contact</h2><dl class="facts">
+<dt>Work email</dt><dd>{{ profile.email|default:"—" }}</dd>
+<dt>Work phone</dt><dd>{{ profile.phone|default:"—" }}</dd>
+<dt>Location</dt><dd>{{ profile.location|default:"—" }}</dd>
+</dl>
+{% if profile.about %}<h2>About</h2>{{ profile.about|linebreaks }}{% endif %}</section>
+<section class="panel"><h2>Linked records</h2>
+{% for entry in links %}<a class="profile-line" href="{% url 'record' team.pk entry.sheet_id entry.pk %}"><small>{{ entry.sheet.database }} / {{ entry.sheet }}</small><br>{{ entry.title }} →</a>
+{% empty %}<p>No linked records yet.</p>{% if user == team.owner %}<a href="{% url 'databases' team.pk %}">Open a record to link a member →</a>{% endif %}{% endfor %}</section>
+</aside>
+<div>
+<div class="profile-stats"><div>Outstanding<strong>{{ pending|length }}</strong></div><div>Overdue<strong>{{ late }}</strong></div><div>Completed<strong>{{ completed|length }}</strong></div></div>
+<section class="panel"><h2>Assignments</h2>
+{% for task in pending %}<a class="row profile-line" href="{% url 'detail' team.pk task.pk %}">{{ task.title }} <small>{{ task.get_status_display }} · {{ task.due|default:"No due date" }}</small></a>
+{% empty %}<p>No outstanding tasks.</p>{% endfor %}
+{% if completed %}<details><summary>Completed tasks</summary>{% for task in completed %}<a class="profile-line" href="{% url 'detail' team.pk task.pk %}">{{ task.title }}</a>{% endfor %}</details>{% endif %}
+</section>
+<section class="panel"><h2>Recent task activity</h2>
+{% for event in activity %}<article><a href="{% url 'detail' team.pk event.task_id %}">{{ event.task.title }}</a>
+<br><small>{{ event.kind|capfirst }} · {{ event.created|date:"M j, Y H:i" }} UTC</small>{{ event.body|linebreaks }}</article>
+{% empty %}<p>No recent activity.</p>{% endfor %}</section>
+</div></div>
+{% endblock %}

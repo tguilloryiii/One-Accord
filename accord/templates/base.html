@@ -7,13 +7,14 @@
 <title>{% if team %}{{ team.name }} · {% endif %}One Accord</title>
 <link rel="stylesheet" href="{% static 'app.css' %}">
 <link rel="stylesheet" href="{% static 'records.css' %}">
+<link rel="stylesheet" href="{% static 'profiles.css' %}">
 {% htmx_script %}
 </head>
 <body hx-history="false">
 <header><nav><a href="/" class="brand"><span>◒</span> One Accord</a>
 {% if source_url %}<a class="source" href="{{ source_url }}">Source code</a>{% endif %}
 {% if user.is_authenticated %}
-{% if team %}<div class="workspace-nav"><a href="{% url 'board' team.pk %}">Tasks</a><a href="{% url 'databases' team.pk %}">Databases</a></div>{% endif %}
+{% if team %}<div class="workspace-nav"><a href="{% url 'board' team.pk %}">Tasks</a><a href="{% url 'databases' team.pk %}">Databases</a><a href="{% url 'people' team.pk %}">People</a><a href="{% url 'person' team.pk user.pk %}">My profile</a></div>{% endif %}
 <form method="post" action="/logout/">{% csrf_token %}{{ user.username }} <button class="light">Sign out</button></form>
 {% endif %}</nav></header>
 <main>{% block content %}{% endblock %}</main>

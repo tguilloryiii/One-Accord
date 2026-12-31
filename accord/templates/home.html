@@ -3,7 +3,7 @@
 <small>OVERVIEW</small><h1>Your workspaces</h1>
 <div class="split"><div>
 {% for space in teams %}
-<section class="card row"><strong>{{ space.name }}</strong><div class="workspace-nav"><a href="{% url 'board' space.pk %}">Tasks</a><a href="{% url 'databases' space.pk %}">Databases →</a></div></section>
+<section class="card row"><strong>{{ space.name }}</strong><div class="workspace-nav"><a href="{% url 'board' space.pk %}">Tasks</a><a href="{% url 'databases' space.pk %}">Databases</a><a href="{% url 'people' space.pk %}">People →</a></div></section>
 {% empty %}<p>Create a workspace for a team, project, or client. Each has its own members and tasks.</p>{% endfor %}
 </div><section class="panel"><h2>New workspace</h2>
 <form method="post">{% csrf_token %}{{ form.as_p }}<button>Create workspace</button></form></section></div>

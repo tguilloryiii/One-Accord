@@ -2,11 +2,17 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
 from drf_spectacular.views import SpectacularJSONAPIView
 
-from . import api, views
+from . import api, views, profiles
 
 tasks = "api/v1/workspaces/<int:team_id>/tasks/"
 item = tasks + "<int:pk>/"
 urlpatterns = [
+    path("w/<int:team_id>/people/", profiles.people, name="people"),
+    path("w/<int:team_id>/people/<int:pk>/", profiles.person, name="person"),
+    path("w/<int:team_id>/links/<int:sheet_id>/<int:entry_id>/<str:action>/",
+         profiles.link_person, name="link-person"),
+    path("api/v1/workspaces/<int:team_id>/people/", profiles.PeopleAPI.as_view()),
+    path("api/v1/workspaces/<int:team_id>/people/<int:pk>/", profiles.PersonAPI.as_view()),
     path("", include("records.urls")),
     path("login/", LoginView.as_view(template_name="login.html")),
     path("logout/", LogoutView.as_view()),

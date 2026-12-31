@@ -1,11 +1,28 @@
 {% extends "records/base.html" %}
 {% block studio %}
-<h1>{% if entry %}{{ entry.title }}{% else %}New record{% endif %}</h1>
+<div class="row"><h1>{% if entry %}{{ entry.title }}{% else %}New record{% endif %}</h1>
+{% if can_write and not editing %}<a class="action" href="?edit=1">Edit record</a>{% endif %}</div>
 <div class="split">
+{% if editing %}
 <form class="panel" method="post">{% csrf_token %}{{ form.as_p }}
 <div class="toolbar">{% if can_write %}<button>Save record</button>{% endif %}<a href="{% url 'grid' team.pk sheet.pk %}">Back to table</a></div></form>
+{% else %}
+<section class="panel"><h2>Record profile</h2>
+<dl class="facts">{% for label,value,ref in details %}<dt>{{ label }}</dt><dd>{% if ref %}<a href="{% url 'record' team.pk ref.sheet_id ref.pk %}">{{ ref }} →</a>{% else %}{{ value|default:"—" }}{% endif %}</dd>{% endfor %}</dl>
+<a href="{% url 'grid' team.pk sheet.pk %}">← Back to table</a></section>
+{% endif %}
 <aside>
 {% if entry %}<section class="panel"><small>RECORD #{{ entry.pk }}</small><p>Last updated by {{ entry.updated_by }}<br>{{ entry.modified|date:"M j, Y H:i" }} UTC</p></section>{% endif %}
+{% if not editing %}<section class="panel"><h2>Linked people</h2>
+{% for p in linked %}<div class="row profile-line">
+<a href="{% url 'person' team.pk p.user_id %}">{{ p.name }} (@{{ p.user.username }})</a>
+{% if user == team.owner %}<form method="post" action="{% url 'link-person' team.pk sheet.pk entry.pk 'unlink' %}">{% csrf_token %}
+<button class="light" name="member" value="{{ p.user_id }}">Unlink</button></form>{% endif %}</div>
+{% empty %}<p>No linked people.</p>{% endfor %}
+{% if available %}<form method="post" action="{% url 'link-person' team.pk sheet.pk entry.pk 'link' %}">{% csrf_token %}
+<p><label for="member">Workspace member</label><select required name="member" id="member"><option value="">Choose a member</option>
+{% for m in available %}<option value="{{ m.pk }}">{{ m.username }}</option>{% endfor %}</select></p>
+<button>Link member</button></form>{% endif %}</section>{% endif %}
 {% for f, records in related %}<section class="panel">
 <h2>Related {{ f.sheet }}</h2><small>Via {{ f.name }}</small>
 {% for linked in records %}<a class="line row" href="{% url 'record' team.pk f.sheet_id linked.pk %}">{{ linked }} →</a>
