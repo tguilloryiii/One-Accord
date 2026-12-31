@@ -97,7 +97,24 @@ def record(request, team_id, sheet_id, pk=None):
         for field in sheet.incoming.filter(sheet__database=sheet.database).select_related("sheet"):
             matches = field.sheet.entries.filter(**{"values__" + field.key: entry.pk})
             related.append((field, matches.order_by("title")))
+    team = sheet.database.workspace
+    details, linked, available = [], [], []
+    editing = not entry or request.method == "POST" or (can_write and "edit" in request.GET)
+    if entry:
+        members = team.members.filter(is_active=True)
+        linked = entry.profiles.filter(workspace=team, user__in=members).select_related("user")
+        if team.owner_id == request.user.pk:
+            available = members.exclude(pk__in=linked.values("user_id")).order_by("username")
+        if not editing:
+            details.append((sheet.title, entry.title, None))
+            for field in sheet.fields.all():
+                value = entry.values.get(field.key)
+                ref = None
+                if field.kind == "link" and value:
+                    ref = sheet.database.sheets.get(pk=field.target_id).entries.filter(pk=value).first()
+                details.append((field.name, value, ref))
     return render(request, "records/record.html", {
+        "editing": editing, "details": details, "linked": linked, "available": available,
         "team": sheet.database.workspace, "db": sheet.database, "sheet": sheet, "entry": entry,
         "form": form, "related": related, "can_write": can_write,
     })

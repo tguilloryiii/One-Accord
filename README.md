@@ -20,6 +20,21 @@ try Overdue, assign a task to sam, then sign in as sam to update it.
 Keep the terminal open. Press Ctrl+C to stop. Each launch starts fresh.
 Use sample data only. For persistent work follow the setup below.
 
+## People and record profiles
+
+Select **People** beside a workspace. Search by name, username, job title or
+department. Open **Sam Lee** in Sales to see assignments, recent task activity
+and the linked Oak & Maple customer. Follow a customer to its orders or open
+any record to view its profile. Choose **Edit record** to change its fields.
+
+Members can update their own display name, work contact information, location
+and bio under **My profile**. The workspace owner also manages titles,
+departments and membership links from the record profile. A title grants
+no permissions. Linking a person does not change access to a record.
+Profile information is visible to all current members of that workspace.
+Removing someone hides their profile and links. Adding them back restores
+them. Existing task and record history retains account names.
+
 ## Build a database without code
 
 Sign in as alex and select **Databases** next to Sales. Open **Customer directory**
@@ -109,6 +124,8 @@ outside loopback. No AI model, API subscription or external identity service is 
 | --- | --- | --- |
 | GET | schema/ | OpenAPI JSON |
 | GET | workspaces/ | Accessible workspaces with member IDs |
+| GET | workspaces/{w}/people/ | Workspace directory and contact details |
+| GET | workspaces/{w}/people/{user_id}/ | Workspace profile and linked record IDs |
 | GET | workspaces/{w}/databases/ | Databases, sheets and field keys |
 | GET, POST | workspaces/{w}/databases/tables/{s}/records/ | Paginated records or create with {"title":"Example","values":{"f3":"12.50"}} |
 | GET, PUT | workspaces/{w}/databases/tables/{s}/records/{id}/ | Read or replace with title, values and current version |

@@ -42,8 +42,14 @@ def run(folder, check):
         ]:
             team = Workspace.objects.create(name=name, owner=alex)
             team.members.add(alex, sam)
+            team.profiles.create(user=alex, display_name="Alex Morgan", job_title="Team lead",
+                                 department=name, email="alex@example.com")
+            profile = team.profiles.create(user=sam, display_name="Sam Lee", department=name,
+                                           job_title="Account manager" if name == "Sales" else "Coordinator",
+                                           email="sam@example.com", location="Detroit")
             if name == "Sales":
                 orders = seed(team, alex)
+                profile.records.add(orders.database.sheets.get(name="Customers").entries.first())
             for i, title in enumerate(titles):
                 task = create_task(alex, team.pk, {
                     "title": title, "assignee": sam if i == 1 else alex,
@@ -63,6 +69,8 @@ def run(folder, check):
                     assert b"Order supplies" in client.get(f"/w/{team.pk}/").content
                     board = client.get(f"/w/{orders.database.workspace_id}/databases/tables/{orders.pk}/")
                     assert b"Office chairs" in board.content and b"North Pier" in board.content
+                    person = client.get(f"/w/{orders.database.workspace_id}/people/{sam.pk}/")
+                    assert b"Sam Lee" in person.content and b"Oak &amp; Maple" in person.content
                     client.logout()
                 print("Both demo accounts and boards passed.")
                 return
