@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="studio">
+<nav aria-label="Location" class="trail"><a href="/">{{ team.name }}</a> / <a href="{% url 'databases' team.pk %}">Databases</a>
+{% if db %} / <a href="{% url 'database' team.pk db.pk %}">{{ db }}</a>{% endif %}
+{% if sheet %} / <a href="{% url 'grid' team.pk sheet.pk %}">{{ sheet }}</a>{% endif %}</nav>
+{% block studio %}{% endblock %}
+</div>
+{% endblock %}

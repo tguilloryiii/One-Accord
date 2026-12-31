@@ -1,0 +1,20 @@
+{% extends "records/base.html" %}
+{% block studio %}
+<div class="row"><h1>Design {{ sheet }}</h1><a class="action" href="{% url 'grid' team.pk sheet.pk %}">View records →</a></div>
+<div class="split">
+<section>
+<div class="panel"><h2>Fields &amp; relationships</h2>
+<div class="row line"><strong>{{ sheet.title }}</strong><small>Primary text · Required</small></div>
+{% for f in fields %}<div class="row line">
+<a href="{% url 'field' team.pk sheet.pk f.pk %}">{{ f.name }}</a>
+<span>{{ f.get_kind_display }} {% if f.target %}→ <a href="{% url 'grid' team.pk f.target_id %}">{{ f.target }}</a>{% endif %}{% if f.required %} · Required{% endif %}</span></div>{% endfor %}
+</div>
+<div class="panel"><h2>Form preview</h2><fieldset disabled>{{ preview.as_p }}</fieldset></div>
+</section>
+<section class="panel">
+<div class="row"><h2>{% if field %}Edit field{% else %}Add field{% endif %}</h2>
+{% if field %}<a href="{% url 'design' team.pk sheet.pk %}">New field</a>{% endif %}</div>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>{% if field %}Save field{% else %}Add field{% endif %}</button></form>
+<p class="muted">Display order controls the grid and form. Field types, options and linked tables are fixed after creation.</p>
+</section></div>
+{% endblock %}

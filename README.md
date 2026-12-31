@@ -20,6 +20,34 @@ try Overdue, assign a task to sam, then sign in as sam to update it.
 Keep the terminal open. Press Ctrl+C to stop. Each launch starts fresh.
 Use sample data only. For persistent work follow the setup below.
 
+## Build a database without code
+
+Sign in as alex and select **Databases** next to Sales. Open **Customer directory**
+and choose **Orders**. Select **Open quotes** for a saved query. Return to All records,
+set Group report by to Customer, click Apply query and open View report.
+Use the browser print dialog to save a PDF. Click a customer link in Orders to see
+its record and related orders. Try changing a company name and reopening Orders.
+
+1. A workspace owner can create a database and select whether members can edit.
+   Everyone in the workspace can read and export all its tables.
+2. Create a table and name its primary text field. In Design table add typed
+   fields, choose labels, order, instructions and required inputs. Each table
+   generates a record form. A linked field references one record in another
+   table of the same database. A record can be referenced by many others.
+3. Add records or import a UTF-8 CSV with every field name once in the header.
+   Use ISO dates, decimal numbers, and numeric record IDs for links. Imports
+   append up to 500 rows per file (1 MB). One invalid row cancels the batch.
+   CSV exports cover the applied selection across pages, omit the system ID
+   and escape formula-like text. They are intended for spreadsheets, not backups.
+4. Search across fields, apply a field condition, sort and select visible columns.
+   Owners can save the applied query for everyone. Reports sum visible numbers
+   and optionally group counts and totals. Hidden columns are a display preference.
+
+This first version uses logical tables in a shared schema, with field definitions,
+validated JSON values and application-enforced links. Queries run in application
+memory, intended for modest datasets. No arbitrary SQL, record deletion, field
+type conversion, or freeform layout editor is exposed. Demo changes are temporary.
+
 ## Run locally
 
 Use Python 3.13. In PowerShell from the repository root run
@@ -81,6 +109,9 @@ outside loopback. No AI model, API subscription or external identity service is 
 | --- | --- | --- |
 | GET | schema/ | OpenAPI JSON |
 | GET | workspaces/ | Accessible workspaces with member IDs |
+| GET | workspaces/{w}/databases/ | Databases, sheets and field keys |
+| GET, POST | workspaces/{w}/databases/tables/{s}/records/ | Paginated records or create with {"title":"Example","values":{"f3":"12.50"}} |
+| GET, PUT | workspaces/{w}/databases/tables/{s}/records/{id}/ | Read or replace with title, values and current version |
 | GET | workspaces/{w}/tasks/ | Workspace tasks |
 | POST | workspaces/{w}/tasks/ | {"title":"Review quote","assignee":2,"due":"2027-01-15"} |
 | GET | workspaces/{w}/tasks/{t}/ | Task details |
@@ -88,6 +119,8 @@ outside loopback. No AI model, API subscription or external identity service is 
 | GET | workspaces/{w}/tasks/{t}/events/ | Activity in chronological order |
 | POST | workspaces/{w}/tasks/{t}/events/ | {"body":"Review complete"} |
 
+Use actual IDs and field keys returned by the API. Send linked IDs as integers
+and other values as strings. A stale record version returns HTTP 409.
 Use actual IDs from the workspace and task responses. Status values are
 open, active and done. The browser and API call the same task services.
 The activity feed is a collaboration feature, not an immutable audit log.
