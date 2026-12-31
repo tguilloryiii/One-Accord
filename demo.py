@@ -29,6 +29,7 @@ def run(folder, check):
     from django.db import connections
     from django.test import Client
     from accord.models import Workspace
+    from records.sample import seed
     from accord.services import change_status, comment, create_task
 
     try:
@@ -41,6 +42,8 @@ def run(folder, check):
         ]:
             team = Workspace.objects.create(name=name, owner=alex)
             team.members.add(alex, sam)
+            if name == "Sales":
+                orders = seed(team, alex)
             for i, title in enumerate(titles):
                 task = create_task(alex, team.pk, {
                     "title": title, "assignee": sam if i == 1 else alex,
@@ -58,6 +61,8 @@ def run(folder, check):
                     response = client.post("/login/", {"username": user.username, "password": password}, follow=True)
                     assert b"Sales" in response.content and b"Operations" in response.content
                     assert b"Order supplies" in client.get(f"/w/{team.pk}/").content
+                    board = client.get(f"/w/{orders.database.workspace_id}/databases/tables/{orders.pk}/")
+                    assert b"Office chairs" in board.content and b"North Pier" in board.content
                     client.logout()
                 print("Both demo accounts and boards passed.")
                 return

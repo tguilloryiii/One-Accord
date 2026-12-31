@@ -1,0 +1,14 @@
+{% extends "records/base.html" %}
+{% block studio %}
+<h1>{% if entry %}{{ entry.title }}{% else %}New record{% endif %}</h1>
+<div class="split">
+<form class="panel" method="post">{% csrf_token %}{{ form.as_p }}
+<div class="toolbar">{% if can_write %}<button>Save record</button>{% endif %}<a href="{% url 'grid' team.pk sheet.pk %}">Back to table</a></div></form>
+<aside>
+{% if entry %}<section class="panel"><small>RECORD #{{ entry.pk }}</small><p>Last updated by {{ entry.updated_by }}<br>{{ entry.modified|date:"M j, Y H:i" }} UTC</p></section>{% endif %}
+{% for f, records in related %}<section class="panel">
+<h2>Related {{ f.sheet }}</h2><small>Via {{ f.name }}</small>
+{% for linked in records %}<a class="line row" href="{% url 'record' team.pk f.sheet_id linked.pk %}">{{ linked }} →</a>
+{% empty %}<p>No linked records yet.</p>{% endfor %}</section>{% endfor %}
+</aside></div>
+{% endblock %}

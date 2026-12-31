@@ -13,7 +13,7 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not DEBUG
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.staticfiles", "django_htmx", "rest_framework",
-    "rest_framework.authtoken", "drf_spectacular", "accord",
+    "rest_framework.authtoken", "drf_spectacular", "accord", "records",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

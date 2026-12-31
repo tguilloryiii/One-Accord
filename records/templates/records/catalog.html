@@ -1,0 +1,20 @@
+{% extends "records/base.html" %}
+{% block studio %}
+<div class="row"><h1>{{ db|default:"Databases" }}</h1>
+{% if db and user == team.owner and not editing %}<a href="?settings=1">Database settings</a>{% endif %}</div>
+<div class="split">
+<section>
+{% for item in items %}
+<a class="card row" href="{% if db %}{% url 'grid' team.pk item.pk %}{% else %}{% url 'database' team.pk item.pk %}{% endif %}">
+<strong>{{ item }}</strong><span>{{ item.total }} {% if db %}record{% else %}table{% endif %}{{ item.total|pluralize }} →</span></a>
+{% empty %}<div class="panel"><h2>{% if db %}No tables yet{% else %}No databases yet{% endif %}</h2>
+{% if user == team.owner %}Start with {% if db %}a table such as Customers, then add fields to its form.{% else %}a database for a project, inventory, or customer list.{% endif %}
+{% else %}The workspace owner can create one here.{% endif %}</div>{% endfor %}
+{% if db %}<p>All workspace members can view this database. {% if db.writable %}Members can add and edit records.{% else %}Only the owner can edit records.{% endif %}</p>{% endif %}
+</section>
+{% if user == team.owner %}<section class="panel">
+<h2>{% if editing %}Database settings{% elif db %}New table{% else %}New database{% endif %}</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>{% if editing %}Save changes{% elif db %}Create table{% else %}Create database{% endif %}</button></form></section>{% endif %}
+</div>
+{% endblock %}

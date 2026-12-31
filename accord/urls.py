@@ -1,5 +1,5 @@
 from django.contrib.auth.views import LoginView, LogoutView
-from django.urls import path
+from django.urls import include, path
 from drf_spectacular.views import SpectacularJSONAPIView
 
 from . import api, views
@@ -7,6 +7,7 @@ from . import api, views
 tasks = "api/v1/workspaces/<int:team_id>/tasks/"
 item = tasks + "<int:pk>/"
 urlpatterns = [
+    path("", include("records.urls")),
     path("login/", LoginView.as_view(template_name="login.html")),
     path("logout/", LogoutView.as_view()),
     path("", views.home, name="home"),

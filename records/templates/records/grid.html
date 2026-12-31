@@ -1,0 +1,58 @@
+{% extends "records/base.html" %}
+{% load static %}
+{% block studio %}
+<div class="row"><h1>{{ sheet }}{% if query %} · {{ query }}{% endif %}</h1>
+<div class="toolbar controls">
+{% if report %}
+<a href="?{{ params }}">Back to records</a><button id="print-report">Print / Save PDF</button>
+<script src="{% static 'print.js' %}" defer></script>
+{% else %}
+{% if user == team.owner %}<a href="{% url 'design' team.pk sheet.pk %}">Design table</a>{% endif %}
+{% if can_write %}<a class="action" href="{% url 'new-record' team.pk sheet.pk %}">＋ New record</a>{% else %}<small>View only</small>{% endif %}
+{% endif %}</div></div>
+{% if not report %}
+<div class="tabs"><a href="." {% if not query %}aria-current="page"{% endif %}>All records</a>
+{% for q in sheet.queries.all %}<a {% if q == query %}aria-current="page"{% endif %} href="?query={{ q.pk }}">{{ q }}</a>{% endfor %}
+{% if query and user == team.owner %}<form method="post" action="{% url 'remove-query' team.pk sheet.pk query.pk %}">{% csrf_token %}<button class="light">Remove saved query</button></form>{% endif %}</div>
+<section class="panel criteria">
+<form method="get">
+{{ form.non_field_errors }}
+<div class="filter-grid">
+{% for field in form %}{% if field.name != 'show' %}<div>{{ field.errors }}{{ field.label_tag }}{{ field }}</div>{% endif %}{% endfor %}
+</div>
+<details><summary>Choose columns</summary>{{ form.show.errors }}{{ form.show }}</details>
+<div class="toolbar"><button>Apply query</button><a href=".">Reset</a></div></form>
+{% if user == team.owner and valid %}<details {% if save.errors %}open{% endif %}><summary>Save applied query</summary>
+<form method="post">{% csrf_token %}
+{% for field in form %}{% if field.name == 'show' %}{% for selection in field.value %}<input type="hidden" name="show" value="{{ selection }}">{% endfor %}{% elif field.value %}<input type="hidden" name="{{ field.name }}" value="{{ field.value }}">{% endif %}{% endfor %}
+{{ save.as_p }}<button>Save for workspace</button></form></details>{% endif %}
+{% if can_write %}<details {% if error %}open{% endif %}><summary>Import CSV</summary>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<p>Include all field names as headers. Use numeric IDs for linked records. Up to 500 rows and 1 MB. Import appends records.</p>
+{% if error %}<p role="alert" class="late">{{ error }}</p>{% endif %}
+<input type="file" aria-label="CSV file" name="file" accept=".csv" required>
+<button name="upload" value="1">Import records</button></form></details>{% endif %}
+</section>
+{% else %}<p>{{ team }} / {{ db }} · {% now "M j, Y" %}</p>{% endif %}
+{% if valid %}
+<div class="row stats"><strong>{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</strong>
+{% for name, total in totals %}<span>{{ name }} total &nbsp; <strong>{{ total }}</strong></span>{% endfor %}
+{% if not report %}<div class="toolbar"><a href="?{{ params }}&amp;csv=1">Export CSV</a><a href="?{{ params }}&amp;report=1">View report →</a></div>{% endif %}</div>
+{% if groups %}<section class="panel"><h2>Records by {{ group_label }}</h2>
+{% for label, bucket in groups.items %}
+<div class="breakdown"><strong>{{ label }}</strong><meter min="0" max="{{ page.paginator.count }}" value="{{ bucket.count }}" aria-label="{{ label }} record count"></meter>
+<span>{{ bucket.count }} of {{ page.paginator.count }}{% for name, subtotal in bucket.sums.items %} · {{ name }} {{ subtotal }}{% endfor %}</span></div>
+{% endfor %}</section>{% endif %}
+<div class="grid-box" tabindex="0" role="region" aria-label="{{ sheet }} records">
+<table><thead><tr><th scope="col">ID</th>{% for name,kind in visible %}<th scope="col">{{ name }}</th>{% endfor %}{% if not report %}<th scope="col">Record</th>{% endif %}</tr></thead>
+<tbody>{% for item, cells in display %}<tr><td>#{{ item.pk }}</td>
+{% for value,ref in cells %}<td>{% if ref %}<a href="{% url 'record' team.pk ref.sheet_id ref.pk %}">{{ value }}</a>{% else %}{{ value|default:"—" }}{% endif %}</td>{% endfor %}
+{% if not report %}<td><a href="{% url 'record' team.pk sheet.pk item.pk %}" aria-label="Open {{ item.title }}">Open →</a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="999">No records match this view.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% if page.has_other_pages and not report %}<div class="toolbar stats">
+{% if page.has_previous %}<a href="?{{ params }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?{{ params }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}</div>{% endif %}
+{% endif %}
+{% endblock %}
