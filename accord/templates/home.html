@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<small>OVERVIEW</small><h1>Your workspaces</h1>
+<div class="split"><div>
+{% for space in teams %}
+<a class="card row" href="{% url 'board' space.pk %}"><strong>{{ space.name }}</strong><span>Open board →</span></a>
+{% empty %}<p>Create a workspace for a team, project, or client. Each has its own members and tasks.</p>{% endfor %}
+</div><section class="panel"><h2>New workspace</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Create workspace</button></form></section></div>
+{% endblock %}

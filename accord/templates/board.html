@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="/">← Workspaces</a>
+<h1>{{ team.name }}</h1>
+<div class="toolbar">
+<details {% if form.errors %}open{% endif %}><summary>＋ New task</summary>
+<form method="post" class="panel">{% csrf_token %}{{ form.as_p }}<button>Create task</button></form></details>
+<details {% if member.errors %}open{% endif %}><summary>Members · {{ team.members.count }}</summary>
+<section class="panel">
+{% for person in team.members.all %}
+<div class="row">{{ person.username }}
+{% if person == team.owner %}<small>OWNER</small>{% elif user == team.owner %}
+<form method="post" action="members/{{ person.pk }}/remove/">{% csrf_token %}<button class="light">Remove</button></form>
+{% endif %}</div>{% endfor %}
+{% if user == team.owner %}
+<form method="post">{% csrf_token %}{{ member.as_p }}<button name="action" value="add">Add existing account</button></form>
+{% endif %}</section></details>
+</div>
+<form class="filters" method="get" hx-get="." hx-target="#columns" hx-trigger="submit, input changed delay:350ms from:#query, change from:#scope" hx-sync="this:replace">
+<input type="search" id="query" name="q" aria-label="Search tasks and assignees" placeholder="Search tasks and assignees" value="{{ q }}">
+<select name="view" aria-label="Filter tasks" id="scope">
+<option value="all">All tasks</option><option value="mine" {% if mode == 'mine' %}selected{% endif %}>Assigned to me</option>
+<option value="late" {% if mode == 'late' %}selected{% endif %}>Overdue</option></select>
+<button>Filter</button></form>
+<div id="columns" aria-live="polite">{% include "columns.html" %}</div>
+{% endblock %}

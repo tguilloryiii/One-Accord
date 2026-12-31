@@ -1,0 +1,46 @@
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+
+from .models import Event, Task
+from .policy import can_update, status_change
+
+
+def workspace_for(user, pk):
+    return get_object_or_404(user.teams.all(), pk=pk)
+
+
+def tasks_for(user, team_id):
+    return workspace_for(user, team_id).tasks.select_related("assignee", "workspace")
+
+
+def record(task, user, kind, body):
+    return Event.objects.create(task=task, author=user, kind=kind, body=body)
+
+
+@transaction.atomic
+def create_task(user, team_id, data):
+    team = workspace_for(user, team_id)
+    if not team.members.filter(pk=data["assignee"].pk, is_active=True).exists():
+        raise PermissionDenied
+    task = Task.objects.create(workspace=team, **data)
+    record(task, user, "created", f"Assigned to {task.assignee}")
+    return task
+
+
+@transaction.atomic
+def change_status(user, team_id, pk, status):
+    task = get_object_or_404(tasks_for(user, team_id).select_for_update(), pk=pk)
+    if not can_update(user.pk, task.workspace.owner_id, task.assignee_id):
+        raise PermissionDenied
+    change = status_change(task.status, status)
+    if change:
+        task.status = status
+        task.save(update_fields=["status"])
+        record(task, user, "status", change)
+    return task
+
+
+def comment(user, team_id, pk, body):
+    task = get_object_or_404(tasks_for(user, team_id), pk=pk)
+    return record(task, user, "comment", body)

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="narrow panel">
+<small>ONE ACCORD</small><h1>Sign in</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form>
+</section>
+{% endblock %}

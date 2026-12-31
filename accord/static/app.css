@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f3;color:#172f35;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#142f35;color:white}
+nav,main{width:min(1160px,92%);margin:auto}
+nav,.row,.filters,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:76px;padding:10px 0}
+.brand{font-size:22px;color:white;letter-spacing:-.7px}
+.brand span{color:#95edbc;margin-right:6px}
+.source{color:white}
+main{padding:50px 0}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.15;letter-spacing:-.04em;margin:15px 0 32px}
+h2,h3{font-size:18px;margin:0 0 16px}
+small,time,.card span,.lane p{color:#526b70;font-size:14px}
+small{letter-spacing:.08em;font-weight:700}
+a{color:#096554;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+button,summary,input,select,textarea{font:inherit;padding:10px 14px;border-radius:8px}
+input,select,textarea{background:white;border:1px solid #adbfbc;display:block;width:100%;color:inherit}
+label{display:block;margin-bottom:5px;font-weight:600}
+button,summary{background:#076858;border:0;color:white;cursor:pointer;font-weight:600}
+button:hover,summary:hover{background:#104b43}
+.light,.light:hover{background:#e1efe9;color:#164d47;margin-left:8px}
+.toolbar{align-items:start;justify-content:start}
+details[open]{width:min(460px,100%)}
+.filters{margin:28px 0}
+.filters input{flex:1;min-width:180px}
+.filters select{width:auto}
+#columns,.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.split{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+.lane{background:#e9eeec;border-radius:14px;padding:18px;border-top:4px solid #91a9b8}
+.lane:nth-child(2){border-color:#dda743}
+.lane:nth-child(3){border-color:#41a486}
+.lane h2 span{float:right;font-weight:400}
+.card,.panel{display:block;border-radius:12px;border:1px solid #dbe4e1;background:white;padding:20px;margin-bottom:12px}
+.card{color:inherit;box-shadow:0 2px 4px #163f3910}
+.card:hover{border-color:#238073;text-decoration:none}
+.card h3{margin-top:5px}
+.card.row{display:flex}
+.narrow{max-width:430px;margin:3vh auto;padding:32px}
+article{border-top:1px solid #dee6e2;padding-top:18px;margin-top:22px}
+.errorlist,.late{color:#a3331b}
+@media(max-width:780px){#columns,.split{grid-template-columns:1fr}.filters input{flex-basis:100%}main{padding-top:28px}}

@@ -1,0 +1,9 @@
+{% for label, tasks in columns %}
+<section class="lane"><h2>{{ label }} <span>{{ tasks|length }}</span></h2>
+{% for task in tasks %}
+<a class="card" href="{% url 'detail' team.pk task.pk %}">
+<small>#{{ task.pk }}</small><h3>{{ task.title }}</h3>
+<div class="row"><span>{{ task.assignee }}</span>
+{% if task.due %}<time {% if task.due < today and task.status != 'done' %}class="late">Overdue · {% else %}>{% endif %}{{ task.due|date:"M j, Y" }}</time>{% endif %}</div></a>
+{% empty %}<p>No matching tasks</p>{% endfor %}</section>
+{% endfor %}

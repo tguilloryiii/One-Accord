@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'board' team.pk %}">← {{ team.name }}</a>
+<h1>{{ task.title }}</h1>
+<div class="split"><section class="panel">
+<small>TASK #{{ task.pk }} · {{ task.get_status_display|upper }}</small>
+<p>Assigned to <strong>{{ task.assignee }}</strong> · Due {{ task.due|default:"date not set" }}</p>
+{{ task.details|linebreaks }}
+{% if editable %}<form method="post">{% csrf_token %}{{ update.as_p }}<button>Save status</button></form>{% endif %}
+</section><section class="panel"><h2>Activity</h2>
+<form method="post">{% csrf_token %}{{ note.as_p }}<button>Post comment</button></form>
+{% for event in events %}<article><strong>{{ event.author }}</strong> · {{ event.kind }}
+<br><time>{{ event.created|date:"M j, Y H:i" }} UTC</time>{{ event.body|linebreaks }}</article>{% endfor %}
+</section></div>
+{% endblock %}
