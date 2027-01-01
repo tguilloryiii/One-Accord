@@ -69,6 +69,38 @@ class WorkflowTests(TestCase):
         self.client.force_login(self.worker)
         self.assert_denied()
 
+    def test_reopen_after_removal(self):
+        status = self.item + "status/"
+        self.assertEqual(self.client.post(status, {"status": "done"}).status_code, 200)
+        self.client.post(f"{self.board}members/{self.worker.pk}/remove/")
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.assignee, self.worker)
+        self.assertEqual(self.client.post(status, {"status": "active"}).status_code, 200)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.status, "active")
+        self.assertEqual(self.task.assignee, self.owner)
+        event = self.task.events.get(kind="reassigned")
+        self.assertEqual(event.author, self.owner)
+        self.assertIn(self.owner.username, event.body)
+        self.client.force_login(self.worker)
+        self.assert_denied()
+
+    def test_reopen_keeps_current_member(self):
+        for status in ("done", "open"):
+            self.assertEqual(self.client.post(self.detail, {"status": status}).status_code, 302)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.status, "open")
+        self.assertEqual(self.task.assignee, self.worker)
+        self.assertFalse(self.task.events.filter(kind="reassigned").exists())
+
+    def test_reopen_inactive_assignee(self):
+        self.client.post(self.detail, {"status": "done"})
+        self.worker.is_active = False
+        self.worker.save(update_fields=["is_active"])
+        self.assertEqual(self.client.post(self.detail, {"status": "open"}).status_code, 302)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.assignee, self.owner)
+
     def test_token_and_schema(self):
         key = Token.objects.create(user=self.worker).key
         self.client.logout()

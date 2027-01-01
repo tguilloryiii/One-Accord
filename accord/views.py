@@ -124,7 +124,10 @@ def revoke(request, team_id, pk):
     if request.user.pk != team.owner_id or pk == team.owner_id:
         raise PermissionDenied
     if team.members.filter(pk=pk).exists():
-        for task in team.tasks.select_for_update().filter(assignee_id=pk).exclude(status="done"):
+        # Lock completed assignments too, so reopening cannot race removal.
+        for task in team.tasks.select_for_update().filter(assignee_id=pk).only("status"):
+            if task.status == "done":
+                continue
             task.assignee = team.owner
             task.save(update_fields=["assignee"])
             services.record(task, request.user, "reassigned", f"Assigned to {team.owner} after member removal")

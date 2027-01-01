@@ -35,6 +35,12 @@ def change_status(user, team_id, pk, status):
         raise PermissionDenied
     change = status_change(task.status, status)
     if change:
+        if task.status == "done" and not task.workspace.members.filter(
+            pk=task.assignee_id, is_active=True
+        ).exists():
+            task.assignee = task.workspace.owner
+            task.save(update_fields=["assignee"])
+            record(task, user, "reassigned", f"Assigned to {task.assignee} on reopening")
         task.status = status
         task.save(update_fields=["status"])
         record(task, user, "status", change)
