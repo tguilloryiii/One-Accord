@@ -88,8 +88,11 @@ to verify the activity. Create another workspace to check separation.
 Every account can create workspaces. The creator owns that workspace and
 controls membership by existing username. Members can see all tasks in that
 workspace, assign new work and comment. Only the assignee or owner can change
-status. Removing a member transfers unfinished work to the owner. Completed
-tasks retain the original assignee. If that person is no longer an active
+status. Removing a member transfers unfinished work to the owner. On
+PostgreSQL, if assignment and removal overlap, the new task either joins
+that handoff or the assignment is rejected.
+
+Completed tasks retain the original assignee. If that person is no longer an active
 workspace member when a task reopens, the owner takes over and the handoff
 appears in task activity. Membership changes cannot revoke copies
 already viewed or downloaded. Use separate workspaces for separate audiences.

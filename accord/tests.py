@@ -1,7 +1,14 @@
+from concurrent.futures import ThreadPoolExecutor
+from queue import Queue
+from time import monotonic, sleep
+from unittest import skipUnless
+
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.db import connection, transaction
+from django.test import RequestFactory, TestCase, TransactionTestCase
 from rest_framework.authtoken.models import Token
 
+from . import services, views
 from .models import Task, Workspace
 
 
@@ -110,3 +117,47 @@ class WorkflowTests(TestCase):
     def test_browser_create(self):
         self.client.post(self.board, {"title": "Schedule visit", "assignee": self.peer.pk})
         self.assertEqual(Task.objects.get(title="Schedule visit").events.count(), 1)
+
+
+@skipUnless(connection.vendor == "postgresql", "Requires PostgreSQL row locks")
+class AssignmentRaceTests(TransactionTestCase):
+    def test_removal_waits_for_assignment_before_scanning_tasks(self):
+        owner = User.objects.create_user("Alex")
+        worker = User.objects.create_user("Sam")
+        team = Workspace.objects.create(name="Operations", owner=owner)
+        team.members.add(owner, worker)
+        backend = Queue()
+
+        def remove_member():
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    backend.put(cursor.fetchone()[0])
+                request = RequestFactory().post("/")
+                request.user = owner
+                return views.revoke(request, team.pk, worker.pk).status_code
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic():
+                task = services.create_task(owner, team.pk, {"title": "Review", "assignee": worker})
+                removal = pool.submit(remove_member)
+                pid = backend.get(timeout=10)
+                # Commit only once the other transaction is waiting on this one.
+                deadline = monotonic() + 10
+                with connection.cursor() as cursor:
+                    while True:
+                        cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
+                        if cursor.fetchone()[0]:
+                            break
+                        if removal.done():
+                            self.fail(f"Removal returned {removal.result()} before assignment committed")
+                        self.assertLess(monotonic(), deadline, "Removal did not wait for assignment")
+                        sleep(0.01)
+            self.assertEqual(removal.result(timeout=10), 302)
+
+        task.refresh_from_db()
+        self.assertEqual(task.assignee, owner)
+        self.assertFalse(team.members.filter(pk=worker.pk).exists())
+        self.assertEqual(task.events.filter(kind="reassigned").count(), 1)
