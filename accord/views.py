@@ -123,7 +123,8 @@ def revoke(request, team_id, pk):
     team = services.workspace_for(request.user, team_id)
     if request.user.pk != team.owner_id or pk == team.owner_id:
         raise PermissionDenied
-    if team.members.filter(pk=pk).exists():
+    # Wait for in-flight assignments before taking the task snapshot.
+    if pk in services.lock_memberships(team, pk):
         # Lock completed assignments too, so reopening cannot race removal.
         for task in team.tasks.select_for_update().filter(assignee_id=pk).only("status"):
             if task.status == "done":

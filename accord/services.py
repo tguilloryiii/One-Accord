@@ -18,10 +18,22 @@ def record(task, user, kind, body):
     return Event.objects.create(task=task, author=user, kind=kind, body=body)
 
 
+def lock_memberships(team, *user_ids):
+    # Lock only this workspace's membership rows in a consistent order.
+    rows = team.members.through.objects.select_for_update().filter(
+        workspace_id=team.pk, user_id__in=user_ids
+    ).order_by("user_id")
+    return set(rows.values_list("user_id", flat=True))
+
+
 @transaction.atomic
 def create_task(user, team_id, data):
     team = workspace_for(user, team_id)
-    if not team.members.filter(pk=data["assignee"].pk, is_active=True).exists():
+    assignee_id = data["assignee"].pk
+    members = lock_memberships(team, user.pk, assignee_id)
+    if user.pk not in members or assignee_id not in members:
+        raise PermissionDenied
+    if not team.members.filter(pk=assignee_id, is_active=True).exists():
         raise PermissionDenied
     task = Task.objects.create(workspace=team, **data)
     record(task, user, "created", f"Assigned to {task.assignee}")
